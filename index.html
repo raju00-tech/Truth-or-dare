@@ -1,135 +1,258 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎲 Truth or Dare Generator</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truth or Dare Ultra Premium</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, #ff00cc, #00ffcc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        h2 { font-size: 1.8rem; color: #aaa; margin: 20px 0 40px; }
+        
+        input {
+            width: 100%; max-width: 350px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #ff00cc;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .truth-btn { background: linear-gradient(45deg, #4a00e0, #8e2de2); }
+        .dare-btn { background: linear-gradient(45deg, #e60000, #ff6600); }
+        .voice-btn, .next-btn, .anon-btn { background: #00ffcc; color: #000; font-weight: bold; }
+        button:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255,0,204,0.6); }
 
-<style>
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial,sans-serif;
-}
-
-body{
-height:100vh;
-display:flex;
-justify-content:center;
-align-items:center;
-background:linear-gradient(135deg,#6a11cb,#2575fc);
-}
-
-.container{
-width:90%;
-max-width:500px;
-background:#fff;
-padding:25px;
-border-radius:20px;
-text-align:center;
-box-shadow:0 10px 25px rgba(0,0,0,.3);
-}
-
-h1{
-margin-bottom:20px;
-color:#333;
-}
-
-#card{
-background:#f5f5f5;
-padding:25px;
-border-radius:15px;
-min-height:140px;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:20px;
-font-weight:bold;
-margin-bottom:20px;
-transition:.3s;
-}
-
-button{
-padding:12px 20px;
-border:none;
-border-radius:10px;
-font-size:17px;
-cursor:pointer;
-margin:8px;
-color:white;
-transition:.3s;
-}
-
-.truth{
-background:#28a745;
-}
-
-.dare{
-background:#dc3545;
-}
-
-button:hover{
-transform:scale(1.08);
-}
-
-</style>
+        .question-card {
+            background: rgba(0,0,0,0.7);
+            border: 3px solid #ff00cc;
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin: 40px 0;
+            min-height: 220px;
+            font-size: 1.35rem;
+            line-height: 1.6;
+            box-shadow: 0 0 30px rgba(255,0,204,0.4);
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; background: rgba(0,0,0,0.6); width: 100%;
+        }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 100;
+        }
+        .modal-content {
+            background: #16213e; margin: 15% auto; padding: 30px;
+            width: 90%; max-width: 500px; border-radius: 20px;
+            border: 2px solid #00ffcc;
+        }
+        textarea {
+            width: 100%; height: 160px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #ff00cc;
+            color: white; padding: 15px; border-radius: 15px;
+            font-size: 1.1rem;
+        }
+        .footer {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            text-align: center; font-size: 0.9rem; opacity: 0.8;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
 </head>
-
 <body>
+    <!-- Login Page -->
+    <div id="login-page" class="page active">
+        <div class="container">
+            <h1>🔥 Truth or Dare</h1>
+            <h2>Ultra Premium Edition</h2>
+            <div class="login-form">
+                <input type="text" id="username" placeholder="మీ పేరు ఎంటర్ చేయండి" required>
+                <button onclick="login()">ప్రవేశించండి / Login</button>
+            </div>
+            <p class="anonymous">Anonymous Questions Submit చేయవచ్చు</p>
+        </div>
+    </div>
 
-<div class="container">
+    <!-- Game Page -->
+    <div id="game-page" class="page">
+        <div class="header">
+            <h1>Truth or Dare 🔥</h1>
+            <div class="player-info">
+                <span id="current-player">Player: </span>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div class="game-area" style="padding: 20px; text-align:center;">
+            <div class="choice-buttons" style="margin: 30px 0;">
+                <button onclick="chooseTruth()" class="truth-btn">Truth</button>
+                <button onclick="chooseDare()" class="dare-btn">Dare</button>
+            </div>
+            
+            <div id="question-display" class="question-card">
+                <p id="question-text">Truth లేదా Dare ఎంచుకోండి!</p>
+            </div>
+            
+            <div class="controls" style="margin-top: 30px;">
+                <button onclick="speakQuestion()" class="voice-btn">🔊 AI Voice</button>
+                <button onclick="nextQuestion()" class="next-btn">Next Question</button>
+                <button onclick="submitAnonymous()" class="anon-btn">Anonymous Submit</button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Ultra Premium Dark Edition with AI Voice</p>
+            <div id="stats">Questions: 0</div>
+        </div>
+    </div>
 
-<h1>🎲 Truth or Dare</h1>
+    <!-- Anonymous Modal -->
+    <div id="anon-modal" class="modal">
+        <div class="modal-content">
+            <h3>Anonymous Question Submit</h3>
+            <textarea id="anon-question" placeholder="మీ Question ఇక్కడ టైప్ చేయండి..."></textarea>
+            <div style="margin-top:20px;">
+                <button onclick="submitAnonQuestion()" style="width:auto; display:inline-block; margin-right:10px;">Submit</button>
+                <button onclick="closeModal()" style="width:auto; display:inline-block;">Cancel</button>
+            </div>
+        </div>
+    </div>
 
-<div id="card">
-Click a button to start!
-</div>
+    <script>
+        let currentPlayer = '';
+        let questionsAnswered = 0;
+        let questions = {
+            truth: [
+                "What's the most embarrassing thing you've done while drunk?", 
+                "Have you ever had a crush on a friend's partner?", 
+                "What's your biggest secret?", 
+                "What's the weirdest place you've had sex?",
+                "Have you ever faked an orgasm?", 
+                "What's your wildest fantasy?", 
+                "Who in this room would you most like to kiss?",
+                "Have you ever cheated?", "What's your body count?", 
+                "Have you ever sent nudes?", 
+                "What's the kinkiest thing you've tried?"
+            ],
+            dare: [
+                "Do a strip tease for 30 seconds.", 
+                "Kiss the person to your left.", 
+                "Send a risky text to your ex.",
+                "Dance seductively for 1 minute.", 
+                "Let the group draw on your face.", 
+                "Moan loudly for 10 seconds.",
+                "Text your crush something dirty.", 
+                "Remove one item of clothing."
+            ]
+        };
+        let userSubmitted = [];
 
-<button class="truth" onclick="truth()">Truth</button>
-<button class="dare" onclick="dare()">Dare</button>
+        function login() {
+            currentPlayer = document.getElementById('username').value.trim() || 'Anonymous Player';
+            document.getElementById('login-page').classList.remove('active');
+            document.getElementById('game-page').style.display = 'block';
+            document.getElementById('current-player').textContent = `Player: ${currentPlayer}`;
+        }
 
-</div>
+        function logout() {
+            document.getElementById('game-page').style.display = 'none';
+            document.getElementById('login-page').classList.add('active');
+        }
 
-<script>
+        function chooseTruth() { showRandomQuestion('truth'); }
+        function chooseDare() { showRandomQuestion('dare'); }
 
-const truths=[
-"What's your biggest fear?",
-"Who is your crush?",
-"Have you ever lied to your best friend?",
-"What is your biggest secret?",
-"What is your most embarrassing moment?",
-"What was your last Google search?",
-"If you could change one thing about yourself, what would it be?",
-"Who do you text the most?",
-"What's your dream job?",
-"Have you ever cheated in an exam?"
-];
+        function showRandomQuestion(type) {
+            let allQs = [...questions[type], ...userSubmitted];
+            if (allQs.length === 0) return alert("No questions available!");
+            const q = allQs[Math.floor(Math.random() * allQs.length)];
+            document.getElementById('question-text').textContent = q;
+            questionsAnswered++;
+            document.getElementById('stats').textContent = `Questions: ${questionsAnswered}`;
+            setTimeout(() => speak(q), 400);
+        }
 
-const dares=[
-"Sing a song for 20 seconds.",
-"Do 15 jumping jacks.",
-"Dance for 30 seconds.",
-"Talk like a baby for 1 minute.",
-"Act like your favorite actor.",
-"Make a funny face and hold it for 20 seconds.",
-"Say the alphabet backwards as far as you can.",
-"Spin around 10 times.",
-"Imitate an animal for 30 seconds.",
-"Do 10 push-ups."
-];
+        function nextQuestion() {
+            Math.random() > 0.5 ? chooseTruth() : chooseDare();
+        }
 
-function truth(){
-let random=Math.floor(Math.random()*truths.length);
-document.getElementById("card").innerHTML="💚 <br>"+truths[random];
-}
+        function speakQuestion() {
+            const text = document.getElementById('question-text').textContent;
+            if (text) speak(text);
+        }
 
-function dare(){
-let random=Math.floor(Math.random()*dares.length);
-document.getElementById("card").innerHTML="❤️ <br>"+dares[random];
-}
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = 0.95;
+                speechSynthesis.speak(u);
+            }
+        }
 
-</script>
+        function submitAnonymous() {
+            document.getElementById('anon-modal').style.display = 'block';
+        }
 
+        function closeModal() {
+            document.getElementById('anon-modal').style.display = 'none';
+        }
+
+        function submitAnonQuestion() {
+            const q = document.getElementById('anon-question').value.trim();
+            if (q) {
+                userSubmitted.push(q);
+                alert("Anonymous Question Added Successfully!");
+                closeModal();
+                document.getElementById('anon-question').value = '';
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', e => {
+            if (e.key.toLowerCase() === 't') chooseTruth();
+            if (e.key.toLowerCase() === 'd') chooseDare();
+            if (e.key.toLowerCase() === 'n') nextQuestion();
+        });
+
+        console.log("%cTruth or Dare Ultra Premium Loaded!", "color:#ff00cc; font-size:18px");
+    </script>
 </body>
 </html>
